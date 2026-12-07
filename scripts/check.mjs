@@ -1,6 +1,7 @@
 // Checks every lesson: structure, quiz answers, line links, stepper traces, and that every code
 // snippet is copied word for word from a runnable file in examples/ (a line "..." skips code).
 // Usage: node scripts/check.mjs
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -89,6 +90,12 @@ for (const [name, runs] of Object.entries(ctx.TRACES)) {
       errors.push(`traces.js ${name} run ${i + 1}: a new conversation starts with old state (${extra.join(', ') || `${state.messages.length} messages`})`);
     }
   });
+}
+
+// A stale hash makes the CSP block the inline script without any visible error.
+for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
+  if (!html.includes(hash)) errors.push(`index.html: add ${hash} to script-src in the Content-Security-Policy`);
 }
 
 if (errors.length) {
