@@ -9,7 +9,7 @@ jobs:
       PYDANTIC_AI_NO_BANNER: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Run all examples with fake models
         run: cd examples && uv run check_offline.py
       - name: Exercise solutions pass, exercises still need solving
